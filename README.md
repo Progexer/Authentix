@@ -1,7 +1,7 @@
 # AI-Based Multi-Platform Social Media Fake & Impersonation Account Detection System
 
 ## Overview
-An AI-powered web application that detects fake, bot, and impersonation accounts across Instagram, Facebook, and Twitter using machine learning and rule-based behavioral analysis.
+A ML-Based web application that detects fake, bot, and impersonation accounts across Instagram, Facebook, and Twitter using machine learning and rule-based behavioral analysis.
 
 ## Features
 - Multi-platform support: Instagram, Facebook, Twitter/X
@@ -45,7 +45,6 @@ fake_account_detector/
 │   ├── app.py             # Flask application
 │   └── templates/         # HTML pages (login, signup, dashboard)
 │
-├── utils/                 # Helpers and sample data generator
 ├── requirements.txt
 └── README.md
 ```
