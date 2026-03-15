@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustScan · Sign Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d041a;
+    --magenta: #c0185a;
+    --rose: #e8346a;
+    --teal: #0e9c8c;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --text: #f0e6ff;
+    --muted: rgba(240,230,255,0.45);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'Space Grotesk', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+    animation: float 9s ease-in-out infinite;
+  }
+  .blob-1 { width: 500px; height: 500px; background: rgba(14,156,140,0.18); top: -150px; left: -100px; }
+  .blob-2 { width: 400px; height: 400px; background: rgba(192,24,90,0.22); bottom: -100px; right: -100px; animation-delay: -4s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-24px); }
+  }
+
+  body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative;
+    z-index: 10;
+    width: 430px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    padding: 48px 44px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 32px 64px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+
+  h1 { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+  .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+
+  .field { position: relative; margin-bottom: 14px; }
+
+  .field-icon {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  }
+  .field-icon.mail { background: rgba(14,156,140,0.2); }
+  .field-icon.mail svg { stroke: var(--teal); }
+  .field-icon.user { background: rgba(192,24,90,0.2); }
+  .field-icon.user svg { stroke: var(--rose); }
+  .field-icon.lock { background: rgba(255,255,255,0.08); }
+  .field-icon.lock svg { stroke: var(--muted); }
+  .field-icon svg { width: 16px; height: 16px; fill: none; stroke-width: 2; }
+
+  input {
+    width: 100%; padding: 14px 48px 14px 62px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; color: var(--text); font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px; outline: none; transition: border-color 0.2s, background 0.2s;
+  }
+  input::placeholder { color: var(--muted); }
+  input:focus { border-color: var(--teal); background: rgba(14,156,140,0.06); }
+
+  .toggle-pw {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; background: rgba(255,255,255,0.08); border-radius: 50%;
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); transition: background 0.2s;
+  }
+  .toggle-pw:hover { background: rgba(255,255,255,0.14); }
+  .toggle-pw svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .strength-bar { margin-top: 6px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .strength-fill { height: 100%; width: 0; border-radius: 2px; transition: width 0.3s, background 0.3s; }
+
+  .error-msg { font-size: 12px; color: #ff6b8a; margin-top: 6px; display: none; padding-left: 4px; }
+
+  .btn-primary {
+    width: 100%; padding: 16px; margin-top: 12px;
+    background: linear-gradient(135deg, var(--teal), #15c4b0);
+    border: none; border-radius: 14px; color: #fff;
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+    box-shadow: 0 8px 24px rgba(14,156,140,0.4);
+    position: relative; overflow: hidden;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(14,156,140,0.5); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .footer-link { text-align: center; margin-top: 22px; font-size: 13px; color: var(--muted); }
+  .footer-link a { color: var(--rose); text-decoration: none; font-weight: 600; }
+  .footer-link a:hover { text-decoration: underline; }
+
+  .spinner {
+    display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite;
+    vertical-align: middle; margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="card">
+  <div class="logo">AuthentiX  </div>
+  <h1>SIGN UP</h1>
+  <p class="subtitle">Create your account to start detecting fake profiles</p>
+
+  <div class="field">
+    <div class="field-icon mail">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+    </div>
+    <input type="email" id="email" placeholder="Email">
+  </div>
+
+  <div class="field">
+    <div class="field-icon user">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </div>
+    <input type="text" id="username" placeholder="Username">
+  </div>
+
+  <div class="field">
+    <div class="field-icon lock">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <input type="password" id="password" placeholder="Password" oninput="checkStrength(this.value)">
+    <button class="toggle-pw" onclick="togglePw()" type="button">
+      <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+  </div>
+
+  <div class="error-msg" id="err-msg"></div>
+
+  <button class="btn-primary" id="signupBtn" onclick="doSignup()">
+    <span class="spinner" id="spin"></span>
+    SIGN UP
+  </button>
+
+  <div class="footer-link">already have an account? <a href="/login">login.</a></div>
+</div>
+
+<script>
+function togglePw() {
+  const pw = document.getElementById('password');
+  pw.type = pw.type === 'password' ? 'text' : 'password';
+}
+
+function checkStrength(val) {
+  const fill = document.getElementById('strengthFill');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const widths = ['0%','25%','50%','75%','100%'];
+  const colors = ['transparent','#ff6b8a','#ffb347','#0e9c8c','#15c4b0'];
+  fill.style.width = widths[score];
+  fill.style.background = colors[score];
+}
+
+async function doSignup() {
+  const btn = document.getElementById('signupBtn');
+  const spin = document.getElementById('spin');
+  const err = document.getElementById('err-msg');
+
+  const email = document.getElementById('email').value.trim();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+
+  err.style.display = 'none';
+
+  if (!email || !username || !password) {
+    err.textContent = 'All fields are required';
+    err.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  spin.style.display = 'inline-block';
+
+  try {
+    const res = await fetch('/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, username, password })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      window.location.href = '/dashboard';
+    } else {
+      err.textContent = data.message || 'Signup failed';
+      err.style.display = 'block';
+    }
+  } catch(e) {
+    err.textContent = 'Connection error. Try again.';
+    err.style.display = 'block';
+  }
+
+  btn.disabled = false;
+  spin.style.display = 'none';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doSignup(); });
+</script>
+</body>
+</html>

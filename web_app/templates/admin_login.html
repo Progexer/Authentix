@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuthentiX · Admin Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --bg:#0a0314; --rose:#e8346a; --magenta:#c0185a; --violet:#7c3aed;
+  --glass:rgba(255,255,255,0.06); --glass-border:rgba(255,255,255,0.12);
+  --text:#f0e6ff; --muted:rgba(240,230,255,0.45);
+}
+body { min-height:100vh; background:var(--bg); font-family:'Space Grotesk',sans-serif; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
+.blob { position:absolute; border-radius:50%; filter:blur(90px); pointer-events:none; }
+.blob-1 { width:500px; height:500px; background:rgba(192,24,90,0.18); top:-150px; right:-100px; animation:float 9s ease-in-out infinite; }
+.blob-2 { width:400px; height:400px; background:rgba(124,58,237,0.18); bottom:-100px; left:-80px; animation:float 12s ease-in-out infinite reverse; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+body::before { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px); background-size:48px 48px; pointer-events:none; }
+.card { position:relative; z-index:10; width:420px; background:var(--glass); border:1px solid var(--glass-border); border-radius:28px; padding:48px 44px; backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); box-shadow:0 32px 64px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.08); animation:slideUp 0.5s cubic-bezier(0.16,1,0.3,1); }
+@keyframes slideUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+.shield { text-align:center; font-size:48px; margin-bottom:20px; }
+.logo { font-family:'Syne',sans-serif; font-size:12px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--rose); margin-bottom:8px; }
+h1 { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:var(--text); margin-bottom:6px; }
+.sub { font-size:13px; color:var(--muted); margin-bottom:32px; line-height:1.5; }
+.field { position:relative; margin-bottom:14px; }
+.field-icon { position:absolute; left:16px; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.field-icon svg { width:15px; height:15px; stroke:var(--rose); fill:none; stroke-width:2; }
+input { width:100%; padding:14px 16px 14px 60px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:14px; color:var(--text); font-family:'Space Grotesk',sans-serif; font-size:15px; outline:none; transition:border-color 0.2s,background 0.2s; }
+input:focus { border-color:var(--rose); background:rgba(232,52,106,0.06); }
+input::placeholder { color:var(--muted); }
+.toggle-pw { position:absolute; right:14px; top:50%; transform:translateY(-50%); width:34px; height:34px; background:rgba(255,255,255,0.08); border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--muted); transition:background 0.2s; }
+.toggle-pw:hover { background:rgba(255,255,255,0.14); }
+.toggle-pw svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; }
+.err { font-size:12px; color:#ff6b8a; margin-top:6px; padding-left:4px; display:none; }
+.btn { width:100%; padding:16px; margin-top:12px; background:linear-gradient(135deg,var(--magenta),var(--rose)); border:none; border-radius:14px; color:#fff; font-family:'Syne',sans-serif; font-size:14px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:transform 0.15s,box-shadow 0.2s; box-shadow:0 8px 24px rgba(192,24,90,0.4); }
+.btn:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(192,24,90,0.5); }
+.btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+.back-link { text-align:center; margin-top:20px; font-size:13px; color:var(--muted); }
+.back-link a { color:var(--rose); text-decoration:none; font-weight:600; }
+.back-link a:hover { text-decoration:underline; }
+.spinner { display:none; width:16px; height:16px; border:2px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:8px; }
+@keyframes spin { to{transform:rotate(360deg)} }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="card">
+  <div class="shield">🛡️</div>
+  <div class="logo">AuthentiX</div>
+  <h1>ADMIN LOGIN</h1>
+  <p class="sub">Restricted access — administrators only</p>
+
+  <div class="field">
+    <div class="field-icon" style="background:rgba(192,24,90,0.2)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    </div>
+    <input type="text" id="username" placeholder="Admin username" autocomplete="off">
+  </div>
+
+  <div class="field">
+    <div class="field-icon" style="background:rgba(255,255,255,0.08)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <input type="password" id="password" placeholder="Admin password">
+    <button class="toggle-pw" onclick="togglePw()" type="button">
+      <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>
+
+  <div class="err" id="err">Wrong admin credentials</div>
+
+  <button class="btn" id="btn" onclick="doLogin()">
+    <span class="spinner" id="spin"></span>
+    ACCESS ADMIN PANEL
+  </button>
+
+  <div class="back-link"><a href="/login">← Back to user login</a></div>
+</div>
+
+<script>
+function togglePw() {
+  const pw = document.getElementById('password');
+  pw.type = pw.type === 'password' ? 'text' : 'password';
+}
+
+async function doLogin() {
+  const btn  = document.getElementById('btn');
+  const spin = document.getElementById('spin');
+  const err  = document.getElementById('err');
+  err.style.display = 'none';
+  btn.disabled = true;
+  spin.style.display = 'inline-block';
+
+  try {
+    const res = await fetch('/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      window.location.href = '/admin/dashboard';
+    } else {
+      err.textContent = data.message || 'Wrong admin credentials';
+      err.style.display = 'block';
+    }
+  } catch(e) {
+    err.textContent = 'Connection error. Try again.';
+    err.style.display = 'block';
+  }
+  btn.disabled = false;
+  spin.style.display = 'none';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

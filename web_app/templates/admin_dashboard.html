@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuthentiX · Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --bg:#0a0314; --rose:#e8346a; --magenta:#c0185a; --violet:#7c3aed; --teal:#0e9c8c;
+  --glass:rgba(255,255,255,0.055); --glass-border:rgba(255,255,255,0.1);
+  --text:#f0e6ff; --muted:rgba(240,230,255,0.45); --panel:rgba(20,8,44,0.7);
+}
+body { min-height:100vh; background:var(--bg); font-family:'Space Grotesk',sans-serif; color:var(--text); }
+.blob { position:fixed; border-radius:50%; filter:blur(100px); pointer-events:none; z-index:0; }
+.blob-1 { width:500px; height:500px; background:rgba(192,24,90,0.1); top:-150px; right:-100px; }
+.blob-2 { width:400px; height:400px; background:rgba(124,58,237,0.1); bottom:-100px; left:-80px; }
+body::after { content:''; position:fixed; inset:0; background-image:linear-gradient(rgba(255,255,255,0.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.012) 1px,transparent 1px); background-size:56px 56px; pointer-events:none; z-index:0; }
+
+/* Topbar */
+.topbar { position:relative; z-index:10; display:flex; align-items:center; justify-content:space-between; padding:18px 32px; background:var(--panel); border-bottom:1px solid var(--glass-border); backdrop-filter:blur(24px); }
+.topbar-left { display:flex; align-items:center; gap:14px; }
+.brand { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+.admin-badge { padding:4px 12px; background:rgba(192,24,90,0.2); border:1px solid rgba(192,24,90,0.4); border-radius:20px; font-size:11px; font-weight:700; color:var(--rose); letter-spacing:0.1em; text-transform:uppercase; }
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.logout-btn { padding:8px 18px; background:rgba(255,80,80,0.1); border:1px solid rgba(255,80,80,0.3); border-radius:10px; color:#ff6b6b; font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; transition:all 0.2s; }
+.logout-btn:hover { background:rgba(255,80,80,0.2); }
+
+/* Layout */
+.container { position:relative; z-index:5; padding:28px 32px; max-width:1500px; margin:0 auto; }
+
+/* Stats */
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.stat { background:var(--glass); border:1px solid var(--glass-border); border-radius:16px; padding:20px 24px; backdrop-filter:blur(16px); }
+.stat-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.15em; margin-bottom:8px; }
+.stat-val { font-family:'Syne',sans-serif; font-size:36px; font-weight:800; }
+.c-rose { color:var(--rose); } .c-teal { color:#2dd4c4; } .c-violet { color:#a78bfa; } .c-amber { color:#fbbf24; }
+
+/* Panel */
+.panel { background:var(--glass); border:1px solid var(--glass-border); border-radius:20px; backdrop-filter:blur(16px); padding:24px; margin-bottom:24px; }
+.panel-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+.panel-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; }
+.header-right { display:flex; align-items:center; gap:10px; }
+.search-box { padding:8px 14px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); border-radius:10px; color:var(--text); font-family:'Space Grotesk',sans-serif; font-size:13px; outline:none; width:200px; transition:border-color 0.2s; }
+.search-box:focus { border-color:var(--rose); }
+.search-box::placeholder { color:var(--muted); }
+.danger-btn { padding:8px 16px; background:rgba(255,80,80,0.1); border:1px solid rgba(255,80,80,0.3); border-radius:10px; color:#ff6b6b; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.danger-btn:hover { background:rgba(255,80,80,0.2); }
+
+/* Table */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:600px; }
+th { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.12em; padding:8px 12px; text-align:left; border-bottom:1px solid var(--glass-border); white-space:nowrap; }
+td { padding:12px; font-size:13px; border-bottom:1px solid rgba(255,255,255,0.04); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(255,255,255,0.02); }
+
+/* Password cell */
+.pass-cell { display:flex; align-items:center; gap:8px; }
+.pass-hash { font-family:monospace; font-size:11px; color:var(--muted); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pass-raw { font-family:monospace; font-size:13px; color:#fbbf24; font-weight:600; display:none; }
+.eye-btn { padding:3px 8px; background:rgba(255,255,255,0.07); border:1px solid var(--glass-border); border-radius:6px; color:var(--muted); font-size:11px; cursor:pointer; transition:all 0.2s; white-space:nowrap; flex-shrink:0; }
+.eye-btn:hover { background:rgba(255,255,255,0.12); color:var(--text); }
+
+/* Badges */
+.badge { display:inline-block; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+.badge.fake     { background:rgba(232,52,106,0.15); color:var(--rose);   border:1px solid rgba(232,52,106,0.3); }
+.badge.real     { background:rgba(14,156,140,0.15);  color:#2dd4c4;      border:1px solid rgba(14,156,140,0.3); }
+.badge.suspicious { background:rgba(245,158,11,0.15); color:#fbbf24;    border:1px solid rgba(245,158,11,0.3); }
+.badge.dataset  { background:rgba(14,156,140,0.12);  color:#2dd4c4;      border:1px solid rgba(14,156,140,0.25); }
+.badge.defaults { background:rgba(255,255,255,0.06); color:var(--muted);  border:1px solid var(--glass-border); }
+.badge.manual   { background:rgba(245,158,11,0.12);  color:#fbbf24;      border:1px solid rgba(245,158,11,0.25); }
+
+.delete-btn { padding:4px 10px; background:rgba(255,80,80,0.1); border:1px solid rgba(255,80,80,0.25); border-radius:6px; color:#ff6b6b; font-size:11px; cursor:pointer; transition:all 0.2s; }
+.delete-btn:hover { background:rgba(255,80,80,0.2); }
+.platform-ig { color:#e1306c; font-weight:600; }
+.platform-fb { color:#1877f2; font-weight:600; }
+.platform-tw { color:#1da1f2; font-weight:600; }
+.empty { text-align:center; padding:40px; color:var(--muted); font-size:14px; }
+.num { color:var(--muted); }
+
+/* Toast */
+.toast { position:fixed; bottom:24px; right:24px; padding:12px 20px; border-radius:12px; font-size:13px; font-weight:600; color:white; z-index:999; display:none; animation:fadeIn 0.3s ease; box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="brand">AuthentiX</div>
+    <span class="admin-badge">🛡️ Admin Panel</span>
+  </div>
+  <div class="topbar-right">
+    <a href="/dashboard" style="color:var(--muted);text-decoration:none;font-size:13px;">← User Dashboard</a>
+    <a href="/admin/logout" class="logout-btn">Logout Admin</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Total Users</div>
+      <div class="stat-val c-rose">{{ users|length }}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Total Searches</div>
+      <div class="stat-val c-teal">{{ history|length }}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Fake Detected</div>
+      <div class="stat-val c-violet">{{ history|selectattr('status','equalto','Fake')|list|length }}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Real Detected</div>
+      <div class="stat-val c-amber">{{ history|selectattr('status','equalto','Real')|list|length }}</div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">👥 Registered Users</div>
+      <div class="header-right">
+        <input class="search-box" id="userSearch" placeholder="Search users…" oninput="filterTable('usersTable','userSearch')">
+      </div>
+    </div>
+
+    {% if users %}
+    <div class="table-wrap">
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Joined</th>
+            <th>Password</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for uname, udata in users.items() %}
+          <tr id="user-row-{{ uname }}">
+            <td class="num">{{ loop.index }}</td>
+            <td><strong>{{ uname }}</strong></td>
+            <td style="color:var(--muted)">{{ udata.email }}</td>
+            <td style="color:var(--muted);font-size:12px">{{ udata.get('joined', '—') }}</td>
+            <td>
+              <div class="pass-cell">
+                <span class="pass-hash" id="hash-{{ uname }}">{{ udata.password[:40] }}…</span>
+                <span class="pass-raw"  id="raw-{{ uname }}">{{ udata.get('raw_password', '(not stored)') }}</span>
+                <button class="eye-btn" onclick="togglePass('{{ uname }}')" id="eye-{{ uname }}">👁 Show</button>
+              </div>
+            </td>
+            <td>
+              <button class="delete-btn" onclick="deleteUser('{{ uname }}')">Delete</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">No users registered yet</div>
+    {% endif %}
+  </div>
+
+  <!-- Search History Table -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title">🔍 Search History</div>
+      <div class="header-right">
+        <input class="search-box" id="histSearch" placeholder="Search history…" oninput="filterTable('historyTable','histSearch')">
+        <button class="danger-btn" onclick="clearHistory()">🗑 Clear All</button>
+      </div>
+    </div>
+
+    {% if history %}
+    <div class="table-wrap">
+      <table id="historyTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date & Time</th>
+            <th>Searched By</th>
+            <th>Platform</th>
+            <th>Username Searched</th>
+            <th>Result</th>
+            <th>Fake %</th>
+            <th>Real %</th>
+            <th>Data Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in history|reverse %}
+          <tr class="hist-row">
+            <td class="num">{{ loop.index }}</td>
+            <td style="color:var(--muted);font-size:12px;white-space:nowrap">{{ row.datetime }}</td>
+            <td><strong>{{ row.logged_in_user }}</strong></td>
+            <td>
+              {% if row.platform == 'instagram' %}<span class="platform-ig">📷 Instagram</span>
+              {% elif row.platform == 'facebook' %}<span class="platform-fb">📘 Facebook</span>
+              {% else %}<span class="platform-tw">𝕏 Twitter</span>{% endif %}
+            </td>
+            <td><strong>{{ row.searched_username }}</strong></td>
+            <td><span class="badge {{ row.status|lower }}">{{ row.status }}</span></td>
+            <td style="color:var(--rose);font-weight:700">{{ row.fake_pct }}%</td>
+            <td style="color:#2dd4c4;font-weight:700">{{ row.real_pct }}%</td>
+            <td><span class="badge {{ row.data_source }}">{{ row.data_source }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">No searches recorded yet</div>
+    {% endif %}
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Show/hide password
+function togglePass(uname) {
+  const hash = document.getElementById('hash-' + uname);
+  const raw  = document.getElementById('raw-'  + uname);
+  const eye  = document.getElementById('eye-'  + uname);
+  const showing = raw.style.display === 'inline';
+  hash.style.display = showing ? 'block'  : 'none';
+  raw.style.display  = showing ? 'none'   : 'inline';
+  eye.textContent    = showing ? '👁 Show' : '🙈 Hide';
+}
+
+// Filter table rows
+function filterTable(tableId, inputId) {
+  const q = document.getElementById(inputId).value.toLowerCase();
+  document.querySelectorAll('#' + tableId + ' tbody tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// Delete user
+async function deleteUser(uname) {
+  if (!confirm(`Delete user "${uname}"? This cannot be undone.`)) return;
+  const res  = await fetch('/admin/delete-user/' + uname, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('user-row-' + uname)?.remove();
+    showToast(`User "${uname}" deleted`, '#e8346a');
+  } else {
+    showToast('Error: ' + data.error, '#e8346a');
+  }
+}
+
+// Clear history
+async function clearHistory() {
+  if (!confirm('Clear ALL search history? This cannot be undone.')) return;
+  const res  = await fetch('/admin/clear-history', { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    document.querySelectorAll('.hist-row').forEach(r => r.remove());
+    showToast('Search history cleared');
+  }
+}
+
+// Toast notification
+function showToast(msg, color = '#0e9c8c') {
+  const t = document.getElementById('toast');
+  t.textContent    = msg;
+  t.style.background = color;
+  t.style.display  = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+</script>
+</body>
+</html>
